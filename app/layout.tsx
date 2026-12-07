@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI 뉴스 콜렉터",
+  title: "AI 뉴스 수집기",
   description: "해외 AI 뉴스를 한국어로 요약해 모아 보는 서비스",
 };
 
