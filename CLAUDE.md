@@ -3,10 +3,13 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 @AGENTS.md
+@ui.md
 
 ## Project
 
 AI News Collector: fetches overseas AI news via RSS, has Claude translate/summarize/classify each new article into Korean, shows them as cards filtered by category, and saves chosen articles to Notion. **`PRD.md` is the source of truth** for features, data model, routes, env vars, seed categories, and the implementation order (PRD §9) — read it before starting a step. UI text is Korean.
+
+**`ui.md` is the UI guide** (layout, Tailwind class conventions, dashboard/category bar/news card components, states, copy rules) — read it before building or restyling any screen.
 
 Current state: only the `create-next-app` scaffold plus installed dependencies; no app code yet.
 
