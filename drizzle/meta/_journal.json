@@ -8,6 +8,13 @@
       "when": 1796348412399,
       "tag": "0000_careless_firebird",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796695529819,
+      "tag": "0001_articles_nullable_translation",
+      "breakpoints": true
     }
   ]
 }

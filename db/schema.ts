@@ -25,8 +25,11 @@ export const articles = pgTable(
     source: text("source").notNull(), // 'TechCrunch' / 'The Verge'
     url: text("url").notNull().unique(), // 중복 판정 기준
     originalTitle: text("original_title").notNull(),
-    titleKo: text("title_ko").notNull(),
-    summaryKo: text("summary_ko").notNull(),
+    // RSS 본문 발췌(평문). 번역 전 카드 요약 자리에 보여 주고, Claude 번역 입력으로도 쓴다.
+    excerpt: text("excerpt"),
+    // Claude 번역 전에는 null. 나중에 titleKo가 null인 기사만 골라 번역한다.
+    titleKo: text("title_ko"),
+    summaryKo: text("summary_ko"),
     // 카테고리가 삭제되면 null('미분류')이 된다.
     categoryId: integer("category_id").references(() => categories.id, {
       onDelete: "set null",

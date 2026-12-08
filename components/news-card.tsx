@@ -33,11 +33,14 @@ export function NewsCard({ article }: { article: ArticleWithCategory }) {
         title={article.originalTitle}
         className="mt-3 line-clamp-2 break-keep text-base font-semibold leading-snug text-zinc-900"
       >
-        {article.titleKo}
+        {/* 번역 전(titleKo/summaryKo가 null)에는 원문 제목과 RSS 발췌를 보여 준다. */}
+        {article.titleKo ?? article.originalTitle}
       </h2>
-      <p className="mt-2 line-clamp-4 break-keep text-sm leading-relaxed text-zinc-600">
-        {article.summaryKo}
-      </p>
+      {(article.summaryKo ?? article.excerpt) && (
+        <p className="mt-2 line-clamp-4 break-keep text-sm leading-relaxed text-zinc-600">
+          {article.summaryKo ?? article.excerpt}
+        </p>
+      )}
       <p className="mt-auto pt-4 text-xs text-zinc-500">
         {article.source} ·{" "}
         <time dateTime={article.publishedAt.toISOString()}>

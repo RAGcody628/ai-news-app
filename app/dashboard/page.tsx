@@ -3,14 +3,17 @@ import { Suspense } from "react";
 import { UserButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { CategoryBar } from "@/components/category-bar";
+import { FetchNewsButton } from "@/components/fetch-news-button";
 import { NewsCard, NewsCardSkeleton } from "@/components/news-card";
+import { Pagination } from "@/components/pagination";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { SiteHeader } from "@/components/site-header";
 import {
-  getArticles,
+  getArticlesPage,
   getCategories,
   hasUncategorizedArticles,
   parseCategoryFilter,
+  parsePage,
 } from "@/lib/dashboard";
 
 export const metadata: Metadata = {
@@ -30,15 +33,16 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
   const { isAuthenticated } = await auth();
   if (!isAuthenticated) return <SignInPrompt />;
 
-  const filter = parseCategoryFilter((await searchParams).category);
-  const [categories, articles, showUncategorized] = await Promise.all([
+  const params = await searchParams;
+  const filter = parseCategoryFilter(params.category);
+  const [categories, { articles, page, totalPages }, showUncategorized] = await Promise.all([
     getCategories(),
-    getArticles(filter),
+    getArticlesPage(filter, parsePage(params.page)),
     hasUncategorizedArticles(),
   ]);
 
   return (
-    <DashboardShell header={<UserButton />}>
+    <DashboardShell header={<UserButton />} action={<FetchNewsButton />}>
       <CategoryBar
         categories={categories}
         selected={filter}
@@ -47,13 +51,16 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
       {articles.length === 0 ? (
         <EmptyState filtered={filter !== null} />
       ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {articles.map((article) => (
-            <li key={article.id}>
-              <NewsCard article={article} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {articles.map((article) => (
+              <li key={article.id}>
+                <NewsCard article={article} />
+              </li>
+            ))}
+          </ul>
+          <Pagination filter={filter} page={page} totalPages={totalPages} />
+        </>
       )}
     </DashboardShell>
   );
@@ -61,9 +68,11 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
 
 function DashboardShell({
   header,
+  action,
   children,
 }: {
   header?: React.ReactNode;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -72,7 +81,7 @@ function DashboardShell({
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold tracking-tight">뉴스 대시보드</h1>
-          {/* '뉴스 가져오기' 버튼은 수집 API(PRD §9-3) 연결 시 추가한다. */}
+          {action}
         </div>
         {children}
       </main>
