@@ -6,9 +6,16 @@ import type { FetchNewsResponse } from "@/app/api/fetch-news/route";
 
 type Notice = { kind: "success" | "error"; message: string };
 
-function successMessage(added: number, failedSources: string[]) {
+function successMessage({
+  added,
+  failedTranslations,
+  failedSources,
+}: Extract<FetchNewsResponse, { ok: true }>) {
   const parts = [added > 0 ? `새 기사 ${added}건을 추가했어요.` : "새 기사가 없어요."];
   for (const source of failedSources) parts.push(`${source} 소스를 가져오지 못했어요.`);
+  if (failedTranslations > 0) {
+    parts.push(`기사 ${failedTranslations}건은 번역하지 못했어요. 다시 가져오면 재시도해요.`);
+  }
   return parts.join(" ");
 }
 
@@ -35,8 +42,8 @@ export function FetchNewsButton() {
         setNotice({ kind: "error", message: data.error });
         return;
       }
-      setNotice({ kind: "success", message: successMessage(data.added, data.failedSources) });
-      if (data.added > 0) router.refresh();
+      setNotice({ kind: "success", message: successMessage(data) });
+      if (data.added > 0 || data.translated > 0) router.refresh();
     });
   }
 
