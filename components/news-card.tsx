@@ -1,3 +1,4 @@
+import { NotionSaveButton } from "@/components/notion-save-button";
 import type { ArticleWithCategory } from "@/lib/dashboard";
 
 const dateFormat = new Intl.DateTimeFormat("ko-KR", {
@@ -47,7 +48,7 @@ export function NewsCard({ article }: { article: ArticleWithCategory }) {
           {formatDate(article.publishedAt)}
         </time>
       </p>
-      <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-4">
+      <div className="mt-4 flex flex-wrap items-center justify-between border-t border-zinc-100 pt-4">
         <a
           href={article.url}
           target="_blank"
@@ -56,12 +57,7 @@ export function NewsCard({ article }: { article: ArticleWithCategory }) {
         >
           원문 보기 ↗
         </a>
-        {/* 'Notion 저장' 버튼은 Notion 연동 단계(PRD §9-6)에서 추가한다. */}
-        {article.notionPageId && (
-          <span className="rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700">
-            ✓ 저장됨
-          </span>
-        )}
+        <NotionSaveButton articleId={article.id} saved={article.notionPageId !== null} />
       </div>
     </article>
   );
