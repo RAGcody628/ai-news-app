@@ -4,6 +4,7 @@ import { UserButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { CategoryBar } from "@/components/category-bar";
 import { FetchNewsButton } from "@/components/fetch-news-button";
+import { KeywordSearch } from "@/components/keyword-search";
 import { NewsCard, NewsCardSkeleton } from "@/components/news-card";
 import { Pagination } from "@/components/pagination";
 import { SignInPrompt } from "@/components/sign-in-prompt";
@@ -13,7 +14,9 @@ import {
   getCategories,
   hasUncategorizedArticles,
   parseCategoryFilter,
+  parseKeyword,
   parsePage,
+  type ArticleFilter,
 } from "@/lib/dashboard";
 
 export const metadata: Metadata = {
@@ -34,8 +37,11 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
   if (!isAuthenticated) return <SignInPrompt />;
 
   const params = await searchParams;
-  const filter = parseCategoryFilter(params.category);
-  const [categories, { articles, page, totalPages }, showUncategorized] = await Promise.all([
+  const filter: ArticleFilter = {
+    category: parseCategoryFilter(params.category),
+    keyword: parseKeyword(params.q),
+  };
+  const [categories, { articles, page, totalPages, total }, showUncategorized] = await Promise.all([
     getCategories(),
     getArticlesPage(filter, parsePage(params.page)),
     hasUncategorizedArticles(),
@@ -43,13 +49,26 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
 
   return (
     <DashboardShell header={<UserButton />} action={<FetchNewsButton />}>
-      <CategoryBar
-        categories={categories}
-        selected={filter}
-        showUncategorized={showUncategorized}
-      />
+      {/* 카테고리 칩은 왼쪽, 검색 창은 같은 줄 오른쪽 끝. 좁은 화면에서는 검색 창이 다음 줄로 내려간다. */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <CategoryBar
+            categories={categories}
+            selected={filter.category}
+            showUncategorized={showUncategorized}
+            keyword={filter.keyword}
+          />
+        </div>
+        <KeywordSearch category={filter.category} keyword={filter.keyword} />
+      </div>
+      {filter.keyword !== null && (
+        <p role="status" className="text-sm text-zinc-600">
+          &lsquo;<span className="font-medium text-zinc-900">{filter.keyword}</span>&rsquo; 검색
+          결과 {total}건
+        </p>
+      )}
       {articles.length === 0 ? (
-        <EmptyState filtered={filter !== null} />
+        <EmptyState filter={filter} />
       ) : (
         <>
           <ul className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -92,10 +111,13 @@ function DashboardShell({
 function DashboardSkeleton() {
   return (
     <DashboardShell>
-      <div className="flex flex-wrap gap-2" aria-hidden>
-        {["w-12", "w-20", "w-20", "w-24"].map((w, i) => (
-          <div key={i} className={`h-9 ${w} animate-pulse rounded-full bg-zinc-200/70`} />
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-3" aria-hidden>
+        <div className="flex flex-wrap gap-2">
+          {["w-12", "w-20", "w-20", "w-24"].map((w, i) => (
+            <div key={i} className={`h-9 ${w} animate-pulse rounded-full bg-zinc-200/70`} />
+          ))}
+        </div>
+        <div className="h-9 w-full animate-pulse rounded-lg bg-zinc-200/70 sm:w-72" />
       </div>
       <div
         role="status"
@@ -110,10 +132,17 @@ function DashboardSkeleton() {
   );
 }
 
-function EmptyState({ filtered }: { filtered: boolean }) {
+function EmptyState({ filter }: { filter: ArticleFilter }) {
   return (
     <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
-      {filtered ? (
+      {filter.keyword !== null ? (
+        <>
+          <p className="break-keep text-base font-medium text-zinc-900">
+            &lsquo;{filter.keyword}&rsquo;에 맞는 뉴스가 없어요.
+          </p>
+          <p className="mt-1 text-sm text-zinc-500">다른 키워드로 검색해 보세요.</p>
+        </>
+      ) : filter.category !== null ? (
         <p className="text-base font-medium text-zinc-900">이 카테고리에는 아직 뉴스가 없어요.</p>
       ) : (
         <>

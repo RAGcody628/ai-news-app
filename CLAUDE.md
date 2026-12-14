@@ -25,6 +25,10 @@ No test runner is configured. Drizzle (`drizzle-kit`) and the seed script (`tsx 
 
 Windows note: Node lives in `C:\Program Files\nodejs`; if `node`/`npm` aren't found in the shell, prepend that to PATH for the command.
 
+## Slash commands
+
+- **`/news-workflow [branch-name]`** (`.claude/commands/news-workflow.md`): feature-development flow. Checks the current branch (warns and offers to switch if not on `main`) → creates the branch (if no name is given, asks what the feature is and suggests lowercase-hyphen names) → says '이제 개발을 시작하세요!' and recaps the stack and conventions from this file → when the user types '완료' or 'done', shows changed files, proposes a Korean one-line commit message, commits after confirmation, merges into `main` (no push), and summarizes the work.
+
 ## Next.js 16 specifics that differ from the PRD / older habits
 
 - **`middleware.ts` is deprecated → use `proxy.ts`** (export `proxy`). PRD §6 says `middleware.ts`; implement Clerk route protection in `proxy.ts` instead. See `node_modules/next/dist/docs/01-app/01-getting-started/16-proxy.md`.

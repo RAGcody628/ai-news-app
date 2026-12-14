@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { dashboardHref, type CategoryFilter } from "@/lib/dashboard";
+import { dashboardHref, type ArticleFilter } from "@/lib/dashboard";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2";
@@ -30,12 +30,12 @@ export function pageItems(page: number, totalPages: number): (number | "gap")[] 
 }
 
 type Props = {
-  filter: CategoryFilter;
+  filter: ArticleFilter;
   page: number;
   totalPages: number;
 };
 
-// 뉴스 카드 그리드 아래의 페이지 이동. 카테고리 필터는 유지한다.
+// 뉴스 카드 그리드 아래의 페이지 이동. 카테고리 필터와 검색어는 유지한다.
 export function Pagination({ filter, page, totalPages }: Props) {
   if (totalPages <= 1) return null;
 

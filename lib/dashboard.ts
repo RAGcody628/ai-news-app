@@ -1,4 +1,4 @@
-import { asc, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, isNull, or } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 
@@ -25,10 +25,27 @@ export function parsePage(value: string | string[] | undefined): number {
   return Number.isInteger(page) && page > 0 ? page : 1;
 }
 
-// 카테고리 필터와 페이지를 유지하는 대시보드 주소. 1페이지는 page를 생략한다.
-export function dashboardHref(filter: CategoryFilter, page = 1) {
+// 검색어 최대 길이
+export const MAX_KEYWORD_LENGTH = 100;
+
+// ?q= 값. 앞뒤 공백을 지우고, 비어 있으면 검색하지 않는다(null).
+export function parseKeyword(value: string | string[] | undefined): string | null {
+  if (typeof value !== "string") return null;
+  const keyword = value.trim().slice(0, MAX_KEYWORD_LENGTH);
+  return keyword === "" ? null : keyword;
+}
+
+// 대시보드 목록 조건: 카테고리 필터 + 키워드 검색
+export type ArticleFilter = {
+  category: CategoryFilter;
+  keyword: string | null;
+};
+
+// 카테고리 필터, 검색어, 페이지를 유지하는 대시보드 주소. 1페이지는 page를 생략한다.
+export function dashboardHref({ category, keyword }: ArticleFilter, page = 1) {
   const params = new URLSearchParams();
-  if (filter !== null) params.set("category", String(filter));
+  if (category !== null) params.set("category", String(category));
+  if (keyword !== null) params.set("q", keyword);
   if (page > 1) params.set("page", String(page));
   const query = params.toString();
   return query ? `/dashboard?${query}` : "/dashboard";
@@ -40,11 +57,32 @@ function categoryWhere(filter: CategoryFilter) {
   return undefined;
 }
 
+// LIKE 패턴에서 특수 문자(\, %, _)를 글자 그대로 찾도록 이스케이프한다.
+function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
+// 한국어 제목·요약과 원문 제목·발췌에서 대소문자 구분 없이 찾는다.
+function keywordWhere(keyword: string | null) {
+  if (keyword === null) return undefined;
+  const pattern = `%${escapeLike(keyword)}%`;
+  return or(
+    ilike(articles.titleKo, pattern),
+    ilike(articles.summaryKo, pattern),
+    ilike(articles.originalTitle, pattern),
+    ilike(articles.excerpt, pattern),
+  );
+}
+
+function articleWhere(filter: ArticleFilter) {
+  return and(categoryWhere(filter.category), keywordWhere(filter.keyword));
+}
+
 // 발행일 최신순. 카테고리가 지워진 기사는 category가 null('미분류')이다.
-function findArticles(filter: CategoryFilter, page: number) {
+function findArticles(filter: ArticleFilter, page: number) {
   return db.query.articles.findMany({
     with: { category: true },
-    where: categoryWhere(filter),
+    where: articleWhere(filter),
     orderBy: [desc(articles.publishedAt), desc(articles.id)],
     limit: PAGE_SIZE,
     offset: (page - 1) * PAGE_SIZE,
@@ -53,21 +91,22 @@ function findArticles(filter: CategoryFilter, page: number) {
 
 export type ArticleWithCategory = Awaited<ReturnType<typeof findArticles>>[number];
 
-// 요청한 페이지의 기사와 전체 페이지 수.
+// 요청한 페이지의 기사, 전체 페이지 수, 조건에 맞는 기사 수.
 // 범위를 넘는 페이지(예: 기사가 줄어든 뒤의 오래된 링크)는 마지막 페이지로 맞춘다.
-export async function getArticlesPage(filter: CategoryFilter, requestedPage: number) {
+export async function getArticlesPage(filter: ArticleFilter, requestedPage: number) {
   const [items, total] = await Promise.all([
     findArticles(filter, requestedPage),
-    db.$count(articles, categoryWhere(filter)),
+    db.$count(articles, articleWhere(filter)),
   ]);
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   if (requestedPage <= totalPages) {
-    return { articles: items, page: requestedPage, totalPages };
+    return { articles: items, page: requestedPage, totalPages, total };
   }
   return {
     articles: await findArticles(filter, totalPages),
     page: totalPages,
     totalPages,
+    total,
   };
 }
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Category } from "@/db/schema";
-import type { CategoryFilter } from "@/lib/dashboard";
+import { dashboardHref, type CategoryFilter } from "@/lib/dashboard";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2";
@@ -15,14 +15,16 @@ type Props = {
   categories: Category[];
   selected: CategoryFilter;
   showUncategorized: boolean;
+  // 검색 중이면 카테고리를 바꿔도 검색어를 유지한다.
+  keyword: string | null;
 };
 
 // ui.md 4.3 카테고리 바. 선택 상태는 ?category= 로 URL에 남긴다.
-export function CategoryBar({ categories, selected, showUncategorized }: Props) {
-  const chip = (key: string, href: string, label: string, isSelected: boolean) => (
+export function CategoryBar({ categories, selected, showUncategorized, keyword }: Props) {
+  const chip = (key: string, category: CategoryFilter, label: string, isSelected: boolean) => (
     <Link
       key={key}
-      href={href}
+      href={dashboardHref({ category, keyword })}
       aria-current={isSelected ? "page" : undefined}
       className={chipClass(isSelected)}
     >
@@ -32,12 +34,12 @@ export function CategoryBar({ categories, selected, showUncategorized }: Props) 
 
   return (
     <nav aria-label="카테고리" className="flex flex-wrap items-center gap-2">
-      {chip("all", "/dashboard", "전체", selected === null)}
+      {chip("all", null, "전체", selected === null)}
       {categories.map((c) =>
-        chip(String(c.id), `/dashboard?category=${c.id}`, c.name, selected === c.id),
+        chip(String(c.id), c.id, c.name, selected === c.id),
       )}
       {(showUncategorized || selected === "none") &&
-        chip("none", "/dashboard?category=none", "미분류", selected === "none")}
+        chip("none", "none", "미분류", selected === "none")}
     </nav>
   );
 }
