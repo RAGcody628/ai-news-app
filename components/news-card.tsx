@@ -1,3 +1,4 @@
+import { DeleteArticleButton } from "@/components/delete-article-button";
 import { NotionSaveButton } from "@/components/notion-save-button";
 import type { ArticleWithCategory } from "@/lib/dashboard";
 
@@ -21,15 +22,22 @@ export function NewsCard({ article }: { article: ArticleWithCategory }) {
 
   return (
     <article className="flex h-full flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:shadow-md">
-      <span
-        className={
-          category
-            ? "w-fit rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700"
-            : "w-fit rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600"
-        }
-      >
-        {category?.name ?? "미분류"}
-      </span>
+      {/* 배지는 왼쪽, 삭제(X) 버튼은 오른쪽 위 */}
+      <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+        <span
+          className={
+            category
+              ? "w-fit rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700"
+              : "w-fit rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600"
+          }
+        >
+          {category?.name ?? "미분류"}
+        </span>
+        <DeleteArticleButton
+          articleId={article.id}
+          title={article.titleKo ?? article.originalTitle}
+        />
+      </div>
       <h2
         title={article.originalTitle}
         className="mt-3 line-clamp-2 break-keep text-base font-semibold leading-snug text-zinc-900"
