@@ -12,6 +12,7 @@ import { SiteHeader } from "@/components/site-header";
 import {
   getArticlesPage,
   getCategories,
+  getTotalArticleCount,
   hasUncategorizedArticles,
   parseCategoryFilter,
   parseKeyword,
@@ -41,14 +42,20 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
     category: parseCategoryFilter(params.category),
     keyword: parseKeyword(params.q),
   };
-  const [categories, { articles, page, totalPages, total }, showUncategorized] = await Promise.all([
-    getCategories(),
-    getArticlesPage(filter, parsePage(params.page)),
-    hasUncategorizedArticles(),
-  ]);
+  const [categories, { articles, page, totalPages, total }, showUncategorized, totalCount] =
+    await Promise.all([
+      getCategories(),
+      getArticlesPage(filter, parsePage(params.page)),
+      hasUncategorizedArticles(),
+      getTotalArticleCount(),
+    ]);
 
   return (
-    <DashboardShell header={<UserButton />} action={<FetchNewsButton />}>
+    <DashboardShell
+      header={<UserButton />}
+      badge={<TotalCountBadge count={totalCount} />}
+      action={<FetchNewsButton />}
+    >
       {/* 카테고리 칩은 왼쪽, 검색 창은 같은 줄 오른쪽 끝. 좁은 화면에서는 검색 창이 다음 줄로 내려간다. */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
@@ -87,10 +94,12 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
 
 function DashboardShell({
   header,
+  badge,
   action,
   children,
 }: {
   header?: React.ReactNode;
+  badge?: React.ReactNode;
   action?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -99,7 +108,10 @@ function DashboardShell({
       <SiteHeader>{header}</SiteHeader>
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold tracking-tight">뉴스 대시보드</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-bold tracking-tight">뉴스 대시보드</h1>
+            {badge}
+          </div>
           {action}
         </div>
         {children}
@@ -108,9 +120,21 @@ function DashboardShell({
   );
 }
 
+// 지금까지 수집한 전체 기사 수. 카테고리 필터나 검색과 상관없이 DB 전체 개수를 보여 준다.
+function TotalCountBadge({ count }: { count: number }) {
+  return (
+    <span className="rounded-full border border-zinc-200 bg-white px-3 py-1 text-sm font-medium text-zinc-600">
+      총 <span className="font-semibold text-zinc-900">{count.toLocaleString("ko-KR")}</span>개의
+      뉴스
+    </span>
+  );
+}
+
 function DashboardSkeleton() {
   return (
-    <DashboardShell>
+    <DashboardShell
+      badge={<div aria-hidden className="h-7 w-24 animate-pulse rounded-full bg-zinc-200/70" />}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3" aria-hidden>
         <div className="flex flex-wrap gap-2">
           {["w-12", "w-20", "w-20", "w-24"].map((w, i) => (

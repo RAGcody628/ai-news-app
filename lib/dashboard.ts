@@ -110,6 +110,11 @@ export async function getArticlesPage(filter: ArticleFilter, requestedPage: numb
   };
 }
 
+// 대시보드 제목 옆 배지에 보여 줄, 지금까지 수집한 전체 기사 수(필터·검색과 무관)
+export function getTotalArticleCount() {
+  return db.$count(articles);
+}
+
 // '미분류' 칩은 미분류 기사가 있을 때만 보여 준다.
 export async function hasUncategorizedArticles() {
   const rows = await db
