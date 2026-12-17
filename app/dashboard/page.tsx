@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { UserButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { CategoryBar } from "@/components/category-bar";
+import { DashboardTransitionProvider, NewsListPending } from "@/components/dashboard-transition";
 import { FetchNewsButton } from "@/components/fetch-news-button";
 import { KeywordSearch } from "@/components/keyword-search";
 import { NewsCard, NewsCardSkeleton } from "@/components/news-card";
@@ -56,38 +57,43 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
       badge={<TotalCountBadge count={totalCount} />}
       action={<FetchNewsButton />}
     >
-      {/* 카테고리 칩은 왼쪽, 검색 창은 같은 줄 오른쪽 끝. 좁은 화면에서는 검색 창이 다음 줄로 내려간다. */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <CategoryBar
-            categories={categories}
-            selected={filter.category}
-            showUncategorized={showUncategorized}
-            keyword={filter.keyword}
-          />
+      <DashboardTransitionProvider>
+        {/* 카테고리 칩은 왼쪽, 검색 창은 같은 줄 오른쪽 끝. 좁은 화면에서는 검색 창이 다음 줄로 내려간다. */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <CategoryBar
+              categories={categories}
+              selected={filter.category}
+              showUncategorized={showUncategorized}
+              keyword={filter.keyword}
+            />
+          </div>
+          <KeywordSearch category={filter.category} keyword={filter.keyword} />
         </div>
-        <KeywordSearch category={filter.category} keyword={filter.keyword} />
-      </div>
-      {filter.keyword !== null && (
-        <p role="status" className="text-sm text-zinc-600">
-          &lsquo;<span className="font-medium text-zinc-900">{filter.keyword}</span>&rsquo; 검색
-          결과 {total}건
-        </p>
-      )}
-      {articles.length === 0 ? (
-        <EmptyState filter={filter} />
-      ) : (
-        <>
-          <ul className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {articles.map((article) => (
-              <li key={article.id}>
-                <NewsCard article={article} />
-              </li>
-            ))}
-          </ul>
-          <Pagination filter={filter} page={page} totalPages={totalPages} />
-        </>
-      )}
+        {/* 필터·검색·페이지를 바꾸는 동안 기존 목록을 흐리게 하고 로딩 표시를 띄운다. */}
+        <NewsListPending>
+          {filter.keyword !== null && (
+            <p role="status" className="text-sm text-zinc-600">
+              &lsquo;<span className="font-medium text-zinc-900">{filter.keyword}</span>&rsquo;
+              검색 결과 {total}건
+            </p>
+          )}
+          {articles.length === 0 ? (
+            <EmptyState filter={filter} />
+          ) : (
+            <>
+              <ul className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {articles.map((article) => (
+                  <li key={article.id}>
+                    <NewsCard article={article} />
+                  </li>
+                ))}
+              </ul>
+              <Pagination filter={filter} page={page} totalPages={totalPages} />
+            </>
+          )}
+        </NewsListPending>
+      </DashboardTransitionProvider>
     </DashboardShell>
   );
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { DashboardLink } from "@/components/dashboard-transition";
 import type { Category } from "@/db/schema";
 import { dashboardHref, type CategoryFilter } from "@/lib/dashboard";
 
@@ -22,14 +22,14 @@ type Props = {
 // ui.md 4.3 카테고리 바. 선택 상태는 ?category= 로 URL에 남긴다.
 export function CategoryBar({ categories, selected, showUncategorized, keyword }: Props) {
   const chip = (key: string, category: CategoryFilter, label: string, isSelected: boolean) => (
-    <Link
+    <DashboardLink
       key={key}
       href={dashboardHref({ category, keyword })}
       aria-current={isSelected ? "page" : undefined}
       className={chipClass(isSelected)}
     >
       {label}
-    </Link>
+    </DashboardLink>
   );
 
   return (

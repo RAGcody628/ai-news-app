@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { DashboardLink } from "@/components/dashboard-transition";
 import { dashboardHref, type ArticleFilter } from "@/lib/dashboard";
 
 const focusRing =
@@ -54,7 +54,7 @@ export function Pagination({ filter, page, totalPages }: Props) {
             …
           </span>
         ) : (
-          <Link
+          <DashboardLink
             key={item}
             href={dashboardHref(filter, item)}
             aria-label={`${item}페이지`}
@@ -62,7 +62,7 @@ export function Pagination({ filter, page, totalPages }: Props) {
             className={item === page ? current : idle}
           >
             {item}
-          </Link>
+          </DashboardLink>
         ),
       )}
 
@@ -94,8 +94,8 @@ function PageLink({
     );
   }
   return (
-    <Link href={href} className={idle}>
+    <DashboardLink href={href} className={idle}>
       {children}
-    </Link>
+    </DashboardLink>
   );
 }

@@ -1,5 +1,4 @@
-import Form from "next/form";
-import Link from "next/link";
+import { DashboardLink, DashboardSearchForm } from "@/components/dashboard-transition";
 import { dashboardHref, MAX_KEYWORD_LENGTH, type CategoryFilter } from "@/lib/dashboard";
 
 const focusRing =
@@ -14,7 +13,7 @@ type Props = {
 // 선택한 카테고리는 유지하고, 새 검색은 1페이지부터 보여 준다.
 export function KeywordSearch({ category, keyword }: Props) {
   return (
-    <Form action="/dashboard" role="search" className="flex w-full items-center gap-2 sm:w-auto">
+    <DashboardSearchForm action="/dashboard" role="search" className="flex w-full items-center gap-2 sm:w-auto">
       {category !== null && <input type="hidden" name="category" value={String(category)} />}
       <label htmlFor="keyword-search" className="sr-only">
         키워드 검색
@@ -37,14 +36,14 @@ export function KeywordSearch({ category, keyword }: Props) {
         검색
       </button>
       {keyword !== null && (
-        <Link
+        <DashboardLink
           aria-label="검색 지우기"
           href={dashboardHref({ category, keyword: null })}
           className={`inline-flex shrink-0 items-center rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 ${focusRing}`}
         >
           지우기
-        </Link>
+        </DashboardLink>
       )}
-    </Form>
+    </DashboardSearchForm>
   );
 }
