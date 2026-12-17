@@ -158,34 +158,44 @@
 
 ```
 ┌──────────────────────────────┐
-│ [모델·연구]                   │  배지
-│ 한국어 제목 (최대 2줄)         │
+│ [모델·연구]                 ✕ │  배지 · 삭제(마우스를 올리면 보임)
+│                              │
+│ 한국어 제목 (최대 2줄, 링크)    │
 │ 요약 3~4문장 (최대 4줄)        │
 │                              │
-│ TechCrunch · 2026.12.07       │  메타
+│ TechCrunch         2026.12.07 │  메타 (출처 왼쪽, 날짜 오른쪽)
 │ ─────────────────────────── │
 │ 원문 보기 ↗        [Notion 저장]│  액션
 └──────────────────────────────┘
 ```
 
+읽는 순서는 분류 → 제목 → 요약 → 출처·날짜 → 행동이다. 실제 코드는 `components/news-card.tsx`.
+
 ```tsx
-<article className="flex h-full flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:shadow-md">
-  <span className="w-fit rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">
-    {article.category?.name ?? "미분류"}
-  </span>
-  <h2 className="mt-3 line-clamp-2 break-keep text-base font-semibold leading-snug text-zinc-900">
-    {article.titleKo}
+<article className="group flex h-full flex-col rounded-xl border border-zinc-200 bg-white p-5 transition-[border-color,box-shadow] duration-200 ease-out hover:border-zinc-300 hover:shadow-[0_8px_24px_-12px_rgb(24_24_27/0.18)] focus-within:border-zinc-300 sm:p-6">
+  <div className="flex items-center justify-between">
+    <span className="w-fit rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">
+      {article.category?.name ?? "미분류"}
+    </span>
+    <DeleteArticleButton />
+  </div>
+  <h2 className="mt-4 break-keep text-[1.0625rem] font-semibold leading-[1.45] tracking-[-0.01em] text-zinc-900">
+    <a href={article.url} target="_blank" rel="noopener noreferrer" title={article.originalTitle}
+       className="line-clamp-2 decoration-blue-600/40 decoration-2 underline-offset-4 hover:text-blue-700 hover:underline">
+      {article.titleKo}
+    </a>
   </h2>
-  <p className="mt-2 line-clamp-4 break-keep text-sm leading-relaxed text-zinc-600">
+  <p className="mt-2.5 line-clamp-4 break-keep text-sm leading-6 text-zinc-600">
     {article.summaryKo}
   </p>
-  <p className="mt-auto pt-4 text-xs text-zinc-500">
-    {article.source} · <time dateTime={iso}>{formatted}</time>
-  </p>
+  <div className="mt-auto flex items-baseline justify-between gap-3 pt-5 text-xs">
+    <span className="truncate font-medium text-zinc-700">{article.source}</span>
+    <time dateTime={iso} className="shrink-0 tabular-nums text-zinc-500">{formatted}</time>
+  </div>
   <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-4">
     <a href={article.url} target="_blank" rel="noopener noreferrer"
-       className="text-sm font-medium text-blue-600 hover:underline">
-      원문 보기 ↗
+       className="group/link inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700">
+      원문 보기 <span aria-hidden className="group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5">↗</span>
     </a>
     <NotionSaveButton />
   </div>
@@ -193,7 +203,9 @@
 ```
 
 - '미분류' 배지는 회색: `bg-zinc-100 text-zinc-600`
-- 제목에 `title={article.originalTitle}`을 달아 원래 영어 제목을 툴팁으로 볼 수 있게 한다.
+- 제목은 원문 링크이고, `title={article.originalTitle}`로 원래 영어 제목을 툴팁으로 보여 준다.
+- **hover:** 카드는 위로 뜨지 않고 테두리가 한 단계 짙어지며 그림자가 은은하게 퍼진다. 제목은 `blue-700`과 밑줄, '원문 보기'의 ↗는 오른쪽 위로 살짝 움직인다. 움직임은 `motion-reduce:transition-none`을 따른다.
+- **삭제(✕) 버튼:** 마우스를 쓰는 기기(`pointer-fine`)에서는 카드에 마우스를 올리거나 키보드 포커스가 갈 때만 보인다. 터치 기기에서는 늘 보인다.
 - 발행일 형식: `2026.12.07` (`Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" })`)
 
 **'Notion 저장' 버튼 상태**

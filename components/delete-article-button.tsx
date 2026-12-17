@@ -40,7 +40,7 @@ export function DeleteArticleButton({ articleId, title }: { articleId: number; t
         disabled={isPending}
         aria-label={`'${title}' 뉴스 삭제`}
         title="삭제"
-        className="-mr-1.5 -mt-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        className="-my-1.5 -mr-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition-opacity hover:bg-red-50 hover:text-red-600 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100 pointer-fine:disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending ? (
           <span
