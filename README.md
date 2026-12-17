@@ -122,3 +122,8 @@ proxy.ts                      Clerk 인증 (API는 로그인하지 않으면 401
 - Next.js 16부터 `middleware.ts` 대신 `proxy.ts`를 씁니다.
 - Notion 저장은 서버가 Notion MCP 서버를 자식 프로세스로 실행하는 방식이라 로컬(Node.js 런타임)에서만 동작합니다. 서버리스 배포는 이번 버전의 범위 밖입니다.
 - 카테고리 관리 화면(추가·수정·삭제)은 아직 구현 전입니다.
+
+## 사용한 플러그인
+
+- Frontend Design: UI 디자인 품질 향상
+- commit-commands: 깃 워크플로 자동화
