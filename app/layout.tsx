@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { koKR } from "@clerk/localizations";
+import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,7 +27,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ClerkProvider localization={koKR}>{children}</ClerkProvider>
+        <ClerkProvider localization={koKR}>
+          {/* 각 화면은 flex-1로 남는 높이를 채우고, 푸터는 내용이 짧아도 화면 맨 아래에 붙는다. */}
+          {children}
+          <SiteFooter />
+        </ClerkProvider>
       </body>
     </html>
   );
