@@ -24,7 +24,28 @@
 | 성공 ('저장됨') | `text-emerald-700 bg-emerald-50` |
 | 오류 | `text-red-700 bg-red-50 border-red-200` |
 
-라이트 모드만 지원한다. `app/globals.css`의 `prefers-color-scheme: dark` 블록은 이 가이드와 맞지 않으므로 제거한다.
+### 다크 모드
+라이트/다크 모드를 모두 지원한다. `app/globals.css`의 `@custom-variant dark (&:where(.dark, .dark *));`로 `<html class="dark">`일 때 `dark:` 변형이 켜진다. (`prefers-color-scheme` 미디어 쿼리는 쓰지 않는다.)
+
+- 전환: 헤더 오른쪽 위 끝의 토글 버튼(`components/theme-toggle.tsx`). 누를 때마다 바뀌고 `localStorage`의 `theme`에 저장한다. 저장된 값이 없으면 처음에는 시스템 설정을 따른다.
+- 깜빡임 방지: `app/layout.tsx`의 `<head>`에서 `lib/theme.ts`의 초기 스크립트로 첫 화면 전에 `dark` 클래스를 붙인다.
+- 라이트 클래스 뒤에 짝이 되는 `dark:` 클래스를 함께 적는다.
+
+| 용도 | 라이트 | 다크 |
+|---|---|---|
+| 페이지 배경 | `bg-zinc-50` | `dark:bg-zinc-950` |
+| 카드·헤더·푸터 배경 | `bg-white` | `dark:bg-zinc-900` |
+| 테두리 | `border-zinc-200` | `dark:border-zinc-800` (입력·버튼은 `dark:border-zinc-700`) |
+| 본문 텍스트 | `text-zinc-900` | `dark:text-zinc-100` |
+| 보조 텍스트 | `text-zinc-600` / `text-zinc-700` | `dark:text-zinc-400` / `dark:text-zinc-300` |
+| 메타 텍스트 | `text-zinc-500` | `dark:text-zinc-400` |
+| 링크·강조 글자 | `text-blue-600` | `dark:text-blue-400` |
+| 카테고리 배지 | `bg-blue-50 text-blue-700` | `dark:bg-blue-500/15 dark:text-blue-300` |
+| 성공 | `bg-emerald-50 text-emerald-700` | `dark:bg-emerald-500/10 dark:text-emerald-300` |
+| 오류 | `bg-red-50 text-red-700` | `dark:bg-red-500/10 dark:text-red-300` |
+| 포커스 링 오프셋 | — | `dark:focus-visible:ring-offset-zinc-950` |
+
+주요 버튼·선택된 칩의 `bg-blue-600 text-white`는 다크 모드에서도 그대로 쓴다. (흰 글자 대비 유지)
 
 ### 타이포그래피
 글꼴은 시스템 산세리프(`font-sans`)를 쓴다. `globals.css`의 `body { font-family: Arial ... }`는 지운다.
@@ -45,7 +66,7 @@
 
 ### 포커스
 상호작용 요소에는 항상 키보드 포커스 표시를 단다.
-`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2`
+`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950`
 
 ## 3. 화면 구조 (메인 대시보드 `app/page.tsx`)
 

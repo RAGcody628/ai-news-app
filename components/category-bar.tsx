@@ -3,12 +3,12 @@ import type { Category } from "@/db/schema";
 import { dashboardHref, type CategoryFilter } from "@/lib/dashboard";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950";
 
 function chipClass(selected: boolean) {
   return selected
     ? `rounded-full border border-blue-600 bg-blue-600 px-3.5 py-1.5 text-sm font-medium text-white ${focusRing}`
-    : `rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-sm font-medium text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 ${focusRing}`;
+    : `rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-sm font-medium text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 ${focusRing}`;
 }
 
 type Props = {

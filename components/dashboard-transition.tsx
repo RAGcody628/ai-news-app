@@ -81,10 +81,10 @@ export function NewsListPending({ children }: { children: React.ReactNode }) {
       </div>
       <div role="status" className="pointer-events-none absolute inset-x-0 top-6 flex justify-center">
         {isPending && (
-          <span className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 shadow-sm">
+          <span className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
             <span
               aria-hidden
-              className="size-4 animate-spin rounded-full border-2 border-zinc-200 border-t-blue-600"
+              className="size-4 animate-spin rounded-full border-2 border-zinc-200 border-t-blue-600 dark:border-zinc-700 dark:border-t-blue-400"
             />
             뉴스를 불러오는 중…
           </span>
