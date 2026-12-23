@@ -1,8 +1,18 @@
 @import "tailwindcss";
 
+/* 다크 모드는 <html class="dark">로 켠다. (시스템 설정이 아니라 토글 버튼 기준) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  color-scheme: dark;
 }
 
 @theme inline {

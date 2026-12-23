@@ -2,11 +2,11 @@ import { DashboardLink } from "@/components/dashboard-transition";
 import { dashboardHref, type ArticleFilter } from "@/lib/dashboard";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950";
 const base = "inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-3 text-sm font-medium";
-const idle = `${base} border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 ${focusRing}`;
+const idle = `${base} border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 ${focusRing}`;
 const current = `${base} border border-blue-600 bg-blue-600 text-white ${focusRing}`;
-const disabled = `${base} cursor-not-allowed border border-zinc-200 bg-white text-zinc-700 opacity-60`;
+const disabled = `${base} cursor-not-allowed border border-zinc-200 bg-white text-zinc-700 opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300`;
 
 const SIBLINGS = 2; // 현재 페이지 앞뒤로 보여 줄 페이지 수
 
@@ -50,7 +50,7 @@ export function Pagination({ filter, page, totalPages }: Props) {
 
       {pageItems(page, totalPages).map((item, i) =>
         item === "gap" ? (
-          <span key={`gap-${i}`} aria-hidden className="px-1 text-sm text-zinc-500">
+          <span key={`gap-${i}`} aria-hidden className="px-1 text-sm text-zinc-500 dark:text-zinc-400">
             …
           </span>
         ) : (

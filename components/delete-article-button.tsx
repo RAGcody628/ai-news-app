@@ -40,12 +40,12 @@ export function DeleteArticleButton({ articleId, title }: { articleId: number; t
         disabled={isPending}
         aria-label={`'${title}' 뉴스 삭제`}
         title="삭제"
-        className="-my-1.5 -mr-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition-opacity hover:bg-red-50 hover:text-red-600 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100 pointer-fine:disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        className="-my-1.5 -mr-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition-opacity hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100 pointer-fine:disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending ? (
           <span
             aria-hidden
-            className="size-4 animate-spin rounded-full border-2 border-zinc-300 border-t-zinc-600"
+            className="size-4 animate-spin rounded-full border-2 border-zinc-300 border-t-zinc-600 dark:border-zinc-600 dark:border-t-zinc-300"
           />
         ) : (
           <svg aria-hidden viewBox="0 0 20 20" fill="currentColor" className="size-4">
@@ -54,7 +54,7 @@ export function DeleteArticleButton({ articleId, title }: { articleId: number; t
         )}
       </button>
       {error && (
-        <p role="alert" className="basis-full text-xs text-red-600">
+        <p role="alert" className="basis-full text-xs text-red-600 dark:text-red-400">
           {error}
         </p>
       )}

@@ -2,7 +2,7 @@ import { DashboardLink, DashboardSearchForm } from "@/components/dashboard-trans
 import { dashboardHref, MAX_KEYWORD_LENGTH, type CategoryFilter } from "@/lib/dashboard";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950";
 
 type Props = {
   category: CategoryFilter;
@@ -27,7 +27,7 @@ export function KeywordSearch({ category, keyword }: Props) {
         defaultValue={keyword ?? ""}
         maxLength={MAX_KEYWORD_LENGTH}
         placeholder="키워드로 뉴스 검색"
-        className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:w-56 sm:flex-none"
+        className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3.5 py-1.5 text-sm placeholder:text-zinc-500 focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 sm:w-56 sm:flex-none"
       />
       <button
         type="submit"
@@ -39,7 +39,7 @@ export function KeywordSearch({ category, keyword }: Props) {
         <DashboardLink
           aria-label="검색 지우기"
           href={dashboardHref({ category, keyword: null })}
-          className={`inline-flex shrink-0 items-center rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 ${focusRing}`}
+          className={`inline-flex shrink-0 items-center rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 ${focusRing}`}
         >
           지우기
         </DashboardLink>

@@ -73,9 +73,10 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
         {/* 필터·검색·페이지를 바꾸는 동안 기존 목록을 흐리게 하고 로딩 표시를 띄운다. */}
         <NewsListPending>
           {filter.keyword !== null && (
-            <p role="status" className="text-sm text-zinc-600">
-              &lsquo;<span className="font-medium text-zinc-900">{filter.keyword}</span>&rsquo;
-              검색 결과 {total}건
+            <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
+              &lsquo;
+              <span className="font-medium text-zinc-900 dark:text-zinc-100">{filter.keyword}</span>
+              &rsquo; 검색 결과 {total}건
             </p>
           )}
           {articles.length === 0 ? (
@@ -110,7 +111,7 @@ function DashboardShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex-1 bg-zinc-50 text-zinc-900">
+    <div className="flex-1 bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
       <SiteHeader>{header}</SiteHeader>
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -129,9 +130,12 @@ function DashboardShell({
 // 지금까지 수집한 전체 기사 수. 카테고리 필터나 검색과 상관없이 DB 전체 개수를 보여 준다.
 function TotalCountBadge({ count }: { count: number }) {
   return (
-    <span className="rounded-full border border-zinc-200 bg-white px-3 py-1 text-sm font-medium text-zinc-600">
-      총 <span className="font-semibold text-zinc-900">{count.toLocaleString("ko-KR")}</span>개의
-      뉴스
+    <span className="rounded-full border border-zinc-200 bg-white px-3 py-1 text-sm font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+      총{" "}
+      <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+        {count.toLocaleString("ko-KR")}
+      </span>
+      개의 뉴스
     </span>
   );
 }
@@ -139,15 +143,23 @@ function TotalCountBadge({ count }: { count: number }) {
 function DashboardSkeleton() {
   return (
     <DashboardShell
-      badge={<div aria-hidden className="h-7 w-24 animate-pulse rounded-full bg-zinc-200/70" />}
+      badge={
+        <div
+          aria-hidden
+          className="h-7 w-24 animate-pulse rounded-full bg-zinc-200/70 dark:bg-zinc-800"
+        />
+      }
     >
       <div className="flex flex-wrap items-center justify-between gap-3" aria-hidden>
         <div className="flex flex-wrap gap-2">
           {["w-12", "w-20", "w-20", "w-24"].map((w, i) => (
-            <div key={i} className={`h-9 ${w} animate-pulse rounded-full bg-zinc-200/70`} />
+            <div
+              key={i}
+              className={`h-9 ${w} animate-pulse rounded-full bg-zinc-200/70 dark:bg-zinc-800`}
+            />
           ))}
         </div>
-        <div className="h-9 w-full animate-pulse rounded-lg bg-zinc-200/70 sm:w-72" />
+        <div className="h-9 w-full animate-pulse rounded-lg bg-zinc-200/70 dark:bg-zinc-800 sm:w-72" />
       </div>
       <div
         role="status"
@@ -164,20 +176,26 @@ function DashboardSkeleton() {
 
 function EmptyState({ filter }: { filter: ArticleFilter }) {
   return (
-    <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
+    <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 dark:border-zinc-700 dark:bg-zinc-900 text-center">
       {filter.keyword !== null ? (
         <>
-          <p className="break-keep text-base font-medium text-zinc-900">
+          <p className="break-keep text-base font-medium text-zinc-900 dark:text-zinc-100">
             &lsquo;{filter.keyword}&rsquo;에 맞는 뉴스가 없어요.
           </p>
-          <p className="mt-1 text-sm text-zinc-500">다른 키워드로 검색해 보세요.</p>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            다른 키워드로 검색해 보세요.
+          </p>
         </>
       ) : filter.category !== null ? (
-        <p className="text-base font-medium text-zinc-900">이 카테고리에는 아직 뉴스가 없어요.</p>
+        <p className="text-base font-medium text-zinc-900 dark:text-zinc-100">
+          이 카테고리에는 아직 뉴스가 없어요.
+        </p>
       ) : (
         <>
-          <p className="text-base font-medium text-zinc-900">아직 뉴스가 없어요</p>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="text-base font-medium text-zinc-900 dark:text-zinc-100">
+            아직 뉴스가 없어요
+          </p>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             &apos;뉴스 가져오기&apos;를 눌러 최신 AI 뉴스를 모아 보세요.
           </p>
         </>
